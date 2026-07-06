@@ -1,123 +1,188 @@
-import React, { use, useEffect, useState } from 'react'
-import Chart from './Chart'
+import React, { useEffect, useState } from "react";
+import Chart from "./Chart";
 
 function Todo() {
-    const [date, setDate] = useState("")
-    const [todoInput, setTodoInput] = useState("")
-    const [todos, setTodos] = useState([])
-    const [editId, setEditId] = useState(null)
-    const getDate = () => {
-        const dt = new Date()
-        const date = dt.getDate()
-        const month = dt.toLocaleDateString("en-IN", {
-            month: "long"
-        })
-        const weekday =  dt.toLocaleDateString("en-IN",{
-            weekday:"long"
-        })
-        const todayDate = {date:date, month: month, weekday: weekday}
-        setDate(todayDate)
-    }
+  const [date, setDate] = useState({});
+  const [todoInput, setTodoInput] = useState("");
+  const [todos, setTodos] = useState([]);
+  const [editId, setEditId] = useState(null);
 
-    useEffect(() => {
-        getDate()
-    },[])
+  useEffect(() => {
+    const dt = new Date();
 
-   const handleInput = (e) => {
-       setTodoInput(e.target.value)
-   }
+    setDate({
+      date: dt.getDate(),
+      month: dt.toLocaleDateString("en-IN", {
+        month: "long",
+      }),
+      weekday: dt.toLocaleDateString("en-IN", {
+        weekday: "long",
+      }),
+    });
+  }, []);
 
-   const addTodo = () => {
-    if(todoInput === "") return;
-    const id = crypto.randomUUID()
-        const data = {
-            id: id,
-            text : todoInput,
-            completed : false
-        }
-        console.log(data)
-        setTodoInput("")
-        setTodos([...todos, data])
-   }
+  const handleInput = (e) => {
+    setTodoInput(e.target.value);
+  };
 
-   const DeleteTodo = id => {
-        const filteredItem = todos.filter((curr, i) => {
-            console.log(curr.id)
-            return curr.id != id
-        })
-        setTodos(filteredItem)
-   }
+  const addTodo = () => {
+    if (todoInput.trim() === "") return;
 
-   const HandleEditTodo = id => {
-        setEditId(id)
-   }
+    const newTodo = {
+      id: crypto.randomUUID(),
+      text: todoInput,
+      completed: false,
+    };
 
-   const handleUpdate = (e,id) => {
-        const items = todos.map( curr => { 
-           return curr.id === id ?  {...curr, text:e.target.value} : curr})
-        setTodos(items)
-   }
+    setTodos([...todos, newTodo]);
+    setTodoInput("");
+  };
 
-   const handleSave = () => {
-        setEditId(null)
-   }
+  const deleteTodo = (id) => {
+    setTodos(todos.filter((todo) => todo.id !== id));
+  };
 
-   const checkTodo = (id) => {
-       
-        let checked =  todos.map( (curr, i) => {
-            return curr.id === id ? {...curr, completed:!curr.completed } : curr
-        })
+  const handleEditTodo = (id) => {
+    setEditId(id);
+  };
 
-        setTodos(checked)
-   }
+  const handleUpdate = (e, id) => {
+    setTodos(
+      todos.map((todo) =>
+        todo.id === id
+          ? {
+              ...todo,
+              text: e.target.value,
+            }
+          : todo
+      )
+    );
+  };
 
-   let total = todos.length ;
-   let completed = todos.filter(curr => curr.completed).length;
+  const handleSave = () => {
+    setEditId(null);
+  };
+
+  const checkTodo = (id) => {
+    setTodos(
+      todos.map((todo) =>
+        todo.id === id
+          ? {
+              ...todo,
+              completed: !todo.completed,
+            }
+          : todo
+      )
+    );
+  };
+
+  const total = todos.length;
+  const completed = todos.filter((todo) => todo.completed).length;
+  const pending = total - completed;
 
   return (
-    <div className='container'>
-      <div className='header'>
-        <div className='date-time'>
-            {date.date}, {date.weekday} {date.month}
-        </div>
-        <div className='todo-status'>
-            <Chart  total ={total} completedTask = {completed} />
+    <div className="container">
+      <div className="header">
+        {/* Header */}
+
+        <div className="header-info">
+          <div className="date-time">
+            <h1>{date.weekday}</h1>
+            <p>
+              {date.date} {date.month}
+            </p>
+          </div>
+
+          <div className="todo-status">
+            <Chart total={total} completedTask={completed} />
+
+            <div className="status-text">
+              <div>
+                <span>{completed}</span>
+                <small>Completed</small>
+              </div>
+
+              <div>
+                <span>{pending}</span>
+                <small>Pending</small>
+              </div>
+
+              <div>
+                <span>{total}</span>
+                <small>Total</small>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className='todo-container'>
-            <div className='search-bar'>
-                <input type='text' placeholder='Enter your todo....' value={todoInput} onChange ={ e => handleInput(e)} />
-                <button onClick={addTodo}> Add</button>
-            </div>
-            <div className='todo-list'>
-                {todos.length > 0 ?
-                todos.map((curr, i) => {
-                    return(
-                        <div key={curr.id} className={`todo-item ${curr.completed ? "completed" : ""}`}>
-                            <input type='checkbox' className='' onChange={() => checkTodo(curr.id)} />
-                            {curr.id === editId ? <input type="text" value={curr.text} 
-                                onChange={e => handleUpdate(e, curr.id)}
-                            /> : <div>{curr.text}</div>}
-                            <div className='btns'>
-                                {
-                                    curr.id === editId ? 
-                                    <button onClick={() => handleSave()}>Save</button>
-                                    :
-                                    <button onClick={() => HandleEditTodo(curr.id)}>Edit</button>
-                                
+        {/* Todo Section */}
 
-                                }
-                                <button onClick={() => DeleteTodo(curr.id)}>Delete</button>
-                            </div>
-                        </div>
-                    )
-                })
-                 : ""}
-            </div>
+        <div className="todo-container">
+          <div className="search-bar">
+            <input
+              type="text"
+              placeholder="What needs to be done?"
+              value={todoInput}
+              onChange={handleInput}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") addTodo();
+              }}
+            />
+
+            <button onClick={addTodo}>Add</button>
+          </div>
+
+          <div className="todo-list">
+            {todos.length === 0 ? (
+              <div className="empty-state">
+                <h3>No tasks yet</h3>
+                <p>Start by adding your first task.</p>
+              </div>
+            ) : (
+              todos.map((todo) => (
+                <div
+                  key={todo.id}
+                  className={`todo-item ${
+                    todo.completed ? "completed" : ""
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={todo.completed}
+                    onChange={() => checkTodo(todo.id)}
+                  />
+
+                  {todo.id === editId ? (
+                    <input
+                      type="text"
+                      value={todo.text}
+                      onChange={(e) => handleUpdate(e, todo.id)}
+                    />
+                  ) : (
+                    <div className="todo-text">{todo.text}</div>
+                  )}
+
+                  <div className="btns">
+                    {todo.id === editId ? (
+                      <button onClick={handleSave}>Save</button>
+                    ) : (
+                      <button onClick={() => handleEditTodo(todo.id)}>
+                        Edit
+                      </button>
+                    )}
+
+                    <button onClick={() => deleteTodo(todo.id)}>
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default Todo
+export default Todo;
